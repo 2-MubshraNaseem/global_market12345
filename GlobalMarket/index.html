@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalShop - International E-commerce</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/x-icon" href="logo.png">
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-slate-800 rounded-xl p-8 max-w-md w-full mx-4 relative">
+            <button id="close-login" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user text-blue-400 text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold">Login to GlobalShop</h3>
+                <p class="text-slate-400 mt-2">Access your account and enjoy personalized shopping</p>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label for="login-email" class="block text-slate-300 mb-2">Email Address</label>
+                    <input type="email" id="login-email" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-3 text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="mb-6">
+                    <label for="login-password" class="block text-slate-300 mb-2">Password</label>
+                    <input type="password" id="login-password" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-3 text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="remember-me" class="mr-2">
+                        <label for="remember-me" class="text-slate-300">Remember me</label>
+                    </div>
+                    <a href="#" class="text-blue-400 hover:text-blue-300">Forgot Password?</a>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-lg font-semibold transition">Login</button>
+            </form>
+            <div class="mt-6 text-center">
+                <p class="text-slate-400">Don't have an account? <a href="#" class="text-blue-400 hover:text-blue-300">Sign Up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-80 bg-slate-800 shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-4 border-b border-slate-700 flex justify-between items-center">
+            <h3 class="text-lg font-semibold">Shopping Cart</h3>
+            <button id="close-cart" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="p-4 flex-1 overflow-y-auto max-h-[calc(100vh-200px)]">
+            <p class="text-slate-400 text-center">Your cart is empty</p>
+        </div>
+        <div class="p-4 border-t border-slate-700">
+            <div class="flex justify-between mb-4">
+                <span class="font-semibold">Total:</span>
+                <span id="cart-total" class="font-semibold">$0.00</span>
+            </div>
+            <button class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-medium transition">
+                Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Wishlist Sidebar -->
+    <div id="wishlist-sidebar" class="fixed right-0 top-0 h-full w-80 bg-slate-800 shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-4 border-b border-slate-700 flex justify-between items-center">
+            <h3 class="text-lg font-semibold">Wishlist</h3>
+            <button id="close-wishlist" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="wishlist-items" class="p-4 flex-1 overflow-y-auto max-h-[calc(100vh-100px)]">
+            <p class="text-slate-400 text-center">Your wishlist is empty</p>
+        </div>
+    </div>
+
+    <!-- Chatbot Button -->
+    <div id="chatbot-button" class="fixed bottom-20 right-8 z-50">
+        <button class="bg-blue-600 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:bg-blue-500 transition-all duration-300 transform hover:scale-110">
+            <i class="fas fa-comments text-xl"></i>
+        </button>
+    </div>
+    
+    <!-- Chatbot Window -->
+    <div id="chatbot-window" class="fixed bottom-24 right-8 w-80 h-96 bg-slate-800 rounded-lg shadow-2xl z-50 hidden flex flex-col border border-slate-700">
+        <div class="bg-blue-600 text-white p-4 rounded-t-lg flex justify-between items-center">
+            <h3 class="font-bold">GlobalShop Assistant</h3>
+            <button id="close-chatbot" class="text-white hover:text-gray-200">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto">
+            <div class="mb-4">
+                <div class="bg-slate-700 text-white p-3 rounded-lg inline-block">
+                    Hello! I'm the GlobalShop assistant. How can I help you today?
+                </div>
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-700">
+            <div class="flex">
+                <input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 bg-slate-700 text-white px-4 py-2 rounded-l-lg focus:outline-none">
+                <button id="send-message" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-r-lg">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Newsletter Popup -->
+    <div id="newsletter-popup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-slate-800 rounded-xl p-8 max-w-md w-full mx-4 relative">
+            <button id="close-newsletter" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center">
+                <div class="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-envelope text-blue-400 text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Join Our Newsletter</h3>
+                <p class="text-slate-400 mb-6">Subscribe to get special offers and stay updated</p>
+                <div class="flex">
+                    <input type="email" placeholder="Your email address" class="px-4 py-3 rounded-l-lg w-full focus:outline-none bg-slate-700 text-slate-300 border border-slate-600">
+                    <button class="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-r-lg font-semibold transition">
+                        Subscribe
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500 mt-4">By subscribing, you agree to our Privacy Policy</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="fixed bottom-8 right-8 bg-blue-600 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg cursor-pointer opacity-0 invisible transition-all duration-300 z-40">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+    <!-- Comparison Sidebar -->
+    <div id="comparison-sidebar" class="fixed right-0 top-0 h-full w-80 bg-slate-800 shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-4 border-b border-slate-700 flex justify-between items-center">
+            <h3 class="text-lg font-semibold">Compare Products</h3>
+            <button id="close-comparison" class="text-slate-400 hover:text-white">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="comparison-items" class="p-4">
+            <p class="text-slate-400 text-center">No products selected for comparison</p>
+        </div>
+        <div class="p-4 border-t border-slate-700">
+            <button class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-medium transition">
+                Compare Now
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="top-bar py-2 px-4">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center space-x-4 mb-2 md:mb-0">
+                <div class="flex items-center">
+                    <i class="fas fa-envelope mr-2"></i>
+                    <span>hello.globalshop@example.com</span>
+                </div>
+                <div class="flex items-center">
+                    <i class="fas fa-phone mr-2"></i>
+                    <span>+1 (800) 123-4567</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex space-x-3">
+                    <a href="#" class="top-bar-link"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="top-bar-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="top-bar-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="top-bar-link"><i class="fab fa-pinterest"></i></a>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <select class="lang-curr-dropdown" onchange="changeLanguage(this.value)">
+                        <option value="English">English</option>
+                        <option value="Spanish">Español</option>
+                        <option value="French">Français</option>
+                        <option value="German">Deutsch</option>
+                        <option value="Chinese">中文</option>
+                    </select>
+                    <select class="lang-curr-dropdown" onchange="changeCurrency(this.value)">
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">JPY</option>
+                        <option value="CAD">CAD</option>
+                    </select>
+                </div>
+                <button id="login-btn" class="login-btn">
+                    <i class="fas fa-user mr-1"></i> Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="logo">
+                        <img src="logo.png" alt="GlobalShop Logo">
+                    </div>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex items-center space-x-1">
+                    <a href="#" class="nav-link active" onclick="showSection('home')">HOME</a>
+                    <a href="#" class="nav-link" onclick="showSection('shop')">SHOP</a>
+                    <div class="dropdown">
+                        <a href="#" class="nav-link flex items-center">
+                            PAGES <i class="fas fa-chevron-down text-xs ml-1"></i>
+                        </a>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" onclick="showSection('about')">About Us</a>
+                            <a href="#" class="dropdown-item" onclick="showSection('faq')">FAQ</a>
+                            <a href="#" class="dropdown-item" onclick="showSection('terms')">Terms & Conditions</a>
+                            <a href="#" class="dropdown-item" onclick="showSection('privacy')">Privacy Policy</a>
+                        </div>
+                    </div>
+                    <a href="#" class="nav-link" onclick="showSection('blog')">BLOG</a>
+                    <a href="#" class="nav-link" onclick="showSection('contact')">CONTACT</a>
+                </div>
+                
+                <!-- Right Side Icons -->
+                <div class="flex items-center space-x-3">
+                    <div class="search-container hidden md:block">
+                        <input type="text" placeholder="Search..." class="search-input" id="advanced-search">
+                        <i class="fas fa-search search-icon"></i>
+                        <button id="advanced-search-btn" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-white">
+                            <i class="fas fa-sliders-h"></i>
+                        </button>
+                        
+                        <!-- Advanced search dropdown -->
+                        <div id="advanced-search-dropdown" class="absolute top-full left-0 right-0 bg-slate-800 border border-slate-700 rounded-b-lg mt-1 shadow-lg z-50 hidden">
+                            <div class="p-4">
+                                <h4 class="font-semibold mb-2">Search Filters</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm mb-1">Category</label>
+                                        <select class="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm">
+                                            <option>All Categories</option>
+                                            <option>Electronics</option>
+                                            <option>Fashion</option>
+                                            <option>Home</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm mb-1">Price Range</label>
+                                        <select class="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm">
+                                            <option>Any Price</option>
+                                            <option>Under $50</option>
+                                            <option>$50 - $100</option>
+                                            <option>$100 - $200</option>
+                                            <option>Over $200</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm mb-1">Rating</label>
+                                        <select class="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm">
+                                            <option>Any Rating</option>
+                                            <option>4+ Stars</option>
+                                            <option>3+ Stars</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm mb-1">Availability</label>
+                                        <select class="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm">
+                                            <option>Any</option>
+                                            <option>In Stock</option>
+                                            <option>On Sale</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button class="mt-4 w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-medium transition">
+                                    Apply Filters
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Search Suggestions Dropdown -->
+                        <div id="search-suggestions" class="absolute top-full left-0 right-0 bg-slate-800 border border-slate-700 rounded-b-lg mt-1 shadow-lg z-50 hidden">
+                            <div class="p-4">
+                                <h4 class="font-semibold mb-2">Popular Searches</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="#" class="px-3 py-1 bg-slate-700 rounded-full text-sm hover:bg-slate-600">Headphones</a>
+                                    <a href="#" class="px-3 py-1 bg-slate-700 rounded-full text-sm hover:bg-slate-600">Smart Watch</a>
+                                    <a href="#" class="px-3 py-1 bg-slate-700 rounded-full text-sm hover:bg-slate-600">Running Shoes</a>
+                                    <a href="#" class="px-3 py-1 bg-slate-700 rounded-full text-sm hover:bg-slate-600">Backpack</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="icon-button" id="wishlist-btn">
+                        <i class="fas fa-heart"></i>
+                        <span class="badge">0</span>
+                    </button>
+                    <button class="icon-button" id="cart-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="badge">0</span>
+                    </button>
+                    <button id="mobile-menu-toggle" class="lg:hidden icon-button">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <input type="text" placeholder="Search products..." class="search-input">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-menu">
+        <div class="p-4 border-b border-slate-700">
+            <div class="flex justify-between items-center">
+                <div class="logo">
+                    <img src="logo.png" alt="GlobalShop Logo">
+                </div>
+                <button id="mobile-menu-close" class="icon-button">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="p-4">
+            <div class="border-t border-slate-700 pt-4">
+                <a href="#" onclick="showSection('home')" class="mobile-nav-item">HOME</a>
+                <a href="#" onclick="showSection('shop')" class="mobile-nav-item">SHOP</a>
+                <a href="#" onclick="showSection('contact')" class="mobile-nav-item">CONTACT</a>
+                <button class="mobile-accordion" onclick="toggleMobileSubmenu(this)">
+                    <span>PAGES</span>
+                    <i class="fas fa-chevron-down text-xs transition-transform"></i>
+                </button>
+                <div class="mobile-submenu">
+                    <a href="#" onclick="showSection('about')" class="mobile-submenu-item">About Us</a>
+                    <a href="#" onclick="showSection('faq')" class="mobile-submenu-item">FAQ</a>
+                    <a href="#" onclick="showSection('terms')" class="mobile-submenu-item">Terms & Conditions</a>
+                    <a href="#" onclick="showSection('privacy')" class="mobile-submenu-item">Privacy Policy</a>
+                </div>
+                <a href="#" onclick="showSection('blog')" class="mobile-nav-item">BLOG</a>
+            </div>
+            
+            <div class="border-t border-slate-700 pt-4 mt-4">
+                <div class="mb-3">
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Language</h3>
+                    <select class="w-full border border-slate-700 rounded px-3 py-2 text-sm bg-slate-800" onchange="changeLanguage(this.value)">
+                        <option value="English">English</option>
+                        <option value="Spanish">Español</option>
+                        <option value="French">Français</option>
+                        <option value="German">Deutsch</option>
+                        <option value="Chinese">中文</option>
+                    </select>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Currency</h3>
+                    <select class="w-full border border-slate-700 rounded px-3 py-2 text-sm bg-slate-800" onchange="changeCurrency(this.value)">
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="JPY">JPY (¥)</option>
+                        <option value="CAD">CAD ($)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition">
+                    <i class="fas fa-user mr-2"></i> Login
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu-overlay" class="mobile-menu-overlay"></div>
+
+    <!-- Product Quick View Modal -->
+    <div id="quick-view-modal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
+        <div class="bg-slate-800 rounded-xl max-w-4xl w-full mx-4 overflow-hidden">
+            <div class="flex flex-col md:flex-row">
+                <div class="md:w-1/2">
+                    <div class="zoom-container">
+                        <img id="quick-view-image" src="" alt="Product" class="w-full h-96 object-cover">
+                        <div class="zoom-icon">
+                            <i class="fas fa-search-plus text-white text-2xl opacity-0 transition-opacity"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Thumbnail gallery -->
+                    <div class="flex mt-4 space-x-2 px-4" id="thumbnail-gallery">
+                        <!-- Thumbnails will be dynamically added here -->
+                    </div>
+                </div>
+                <div class="md:w-1/2 p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 id="quick-view-title" class="text-2xl font-bold"></h3>
+                        <button id="close-quick-view" class="text-slate-400 hover:text-white">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center mb-4">
+                        <div id="quick-view-rating" class="flex text-yellow-400"></div>
+                        <span id="quick-view-reviews" class="text-slate-400 text-sm"></span>
+                    </div>
+                    <div class="mb-6">
+                        <div class="flex items-center">
+                            <span id="quick-view-price" class="text-2xl font-bold mr-3"></span>
+                            <span id="quick-view-old-price" class="text-slate-500 line-through"></span>
+                        </div>
+                    </div>
+                    <p id="quick-view-description" class="text-slate-400 mb-6"></p>
+                    
+                    <!-- Size/Color Selector -->
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-2">Color</h4>
+                        <div class="color-selector">
+                            <button class="color-option bg-black"></button>
+                            <button class="color-option bg-white"></button>
+                            <button class="color-option bg-blue-600"></button>
+                            <button class="color-option bg-red-600"></button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-2">Size</h4>
+                        <div class="size-selector">
+                            <button class="size-option">XS</button>
+                            <button class="size-option">S</button>
+                            <button class="size-option">M</button>
+                            <button class="size-option">L</button>
+                            <button class="size-option">XL</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="font-semibold mb-2">Quantity</h4>
+                        <div class="flex items-center">
+                            <button class="quantity-btn bg-slate-700 w-10 h-10 rounded-l-lg flex items-center justify-center">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" value="1" min="1" class="quantity-input w-16 h-10 text-center bg-slate-700">
+                            <button class="quantity-btn bg-slate-700 w-10 h-10 rounded-r-lg flex items-center justify-center">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-4 mb-6">
+                        <button class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-lg font-semibold transition">
+                            Add to Cart
+                        </button>
+                        <button class="w-12 h-12 flex items-center justify-center bg-slate-700 rounded-lg hover:bg-slate-600 transition">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Stock availability indicator -->
+                    <div class="mb-6">
+                        <div class="stock-indicator in-stock">
+                            <div class="stock-dot"></div>
+                            <span>In Stock</span>
+                            <span class="text-slate-400 ml-2">(Only 3 left)</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Social sharing -->
+                    <div class="pt-4 border-t border-slate-700">
+                        <h5 class="font-medium mb-2">Share this product</h5>
+                        <div class="social-share-buttons">
+                            <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                <i class="fab fa-facebook-f text-white"></i>
+                            </a>
+                            <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                <i class="fab fa-twitter text-white"></i>
+                            </a>
+                            <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                <i class="fab fa-pinterest text-white"></i>
+                            </a>
+                            <a href="#" class="social-share-button bg-green-600 hover:bg-green-500">
+                                <i class="fab fa-whatsapp text-white"></i>
+                            </a>
+                            <a href="#" class="social-share-button bg-slate-700 hover:bg-slate-600">
+                                <i class="fas fa-link text-white"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Home Section -->
+    <div id="home-section" class="section active">
+        <!-- Hero Section -->
+        <div class="hero-bg h-[500px] md:h-[600px] flex items-center">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/2 text-white mb-8 md:mb-0 hero-text">
+                        <div class="flex items-center mb-4">
+                            <div class="h-1 w-12 bg-orange-500 mr-3"></div>
+                            <h2 class="text-xl font-semibold">LIMITED TIME OFFER</h2>
+                        </div>
+                        <h1 class="text-4xl md:text-6xl font-bold mb-4">Black Friday</h1>
+                        <p class="text-xl mb-6">Special discounts on selected items</p>
+                        <div class="flex items-center mb-8">
+                            <div class="sale-badge mr-6">
+                                <div>
+                                    <div class="text-3xl">50%</div>
+                                    <div class="text-lg">OFF</div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-xl font-semibold">BAG, KIDS & MORE</div>
+                                <div class="text-sm">Hurry! Limited stock available</div>
+                            </div>
+                        </div>
+                        <button class="btn-shop text-white font-semibold py-3 px-8 rounded-full shadow-lg" onclick="showSection('shop')">
+                            SHOP NOW <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                    <div class="md:w-1/2 flex justify-center">
+                        <img src="Cheerful_girl_makes_cute_funny_face_happy_after_shopping___Premium_AI-generated_image-removebg-preview.png" alt="Fashion Model" class="rounded-lg shadow-2xl max-w-full h-auto">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trending Products Section -->
+        <div class="container mx-auto px-4 py-12">
+            <div class="trending-section">
+                <div class="trending-content">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2 section-title">Trending Now</h2>
+                            <p class="text-slate-400 max-w-2xl">Products that are making waves in the global market right now</p>
+                        </div>
+                        <div class="trending-counter">
+                            <i class="fas fa-fire"></i>
+                            <span id="trending-count">12</span> Trending Items
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="trending-products-container">
+                        <!-- Trending products will be dynamically loaded here -->
+                    </div>
+                    
+                    <div class="text-center mt-8">
+                        <button class="btn-shop text-white font-semibold py-3 px-8 rounded-full shadow-lg" onclick="showSection('shop')">
+                            VIEW ALL TRENDING <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Arrivals Section -->
+        <div class="container mx-auto px-4 py-12">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 section-title">New Arrivals</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Check out our latest products fresh from the global market</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="product-card rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="images/Air Max Wireless Bluetooth Headphones with Mic Noise Cancellation.jpg" alt="Premium Headphones" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 right-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">-30%</div>
+                        <div class="absolute top-4 left-4 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">New</div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <button onclick="openQuickView(1)" class="bg-white text-slate-900 px-4 py-2 rounded-lg mr-2 hover:bg-slate-100 transition">
+                                    Quick View
+                                </button>
+                                <button onclick="addToWishlist(1)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <button onclick="addToComparison(1)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition ml-2">
+                                    <i class="fas fa-balance-scale"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-2">Premium Headphones</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm ml-2">(42)</span>
+                        </div>
+                        
+                        <!-- Stock availability indicator -->
+                        <div class="stock-indicator in-stock mb-3">
+                            <div class="stock-dot"></div>
+                            <span>In Stock</span>
+                            <span class="text-slate-400 ml-2">(Only 3 left)</span>
+                        </div>
+                        
+                        <!-- Size/Color selector -->
+                        <div class="mb-4">
+                            <h4 class="font-medium mb-2">Color</h4>
+                            <div class="color-selector">
+                                <button class="color-option bg-black"></button>
+                                <button class="color-option bg-white"></button>
+                                <button class="color-option bg-blue-600"></button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-slate-500 line-through text-sm">$129.99</span>
+                                <span class="text-xl font-bold ml-2">$89.99</span>
+                            </div>
+                            <button onclick="addToCart(1)" class="btn-cart p-2 rounded-full">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Social sharing -->
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                            <h5 class="font-medium mb-2">Share this product</h5>
+                            <div class="social-share-buttons">
+                                <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                    <i class="fab fa-facebook-f text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                    <i class="fab fa-twitter text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                    <i class="fab fa-pinterest text-white text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="images/2025 Nova Série 8 Relógio Esportivo Sem Fio À Prova D'água Ultra Smart.jpg" alt="Smart Watch" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 right-4 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">New</div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <button onclick="openQuickView(2)" class="bg-white text-slate-900 px-4 py-2 rounded-lg mr-2 hover:bg-slate-100 transition">
+                                    Quick View
+                                </button>
+                                <button onclick="addToWishlist(2)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <button onclick="addToComparison(2)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition ml-2">
+                                    <i class="fas fa-balance-scale"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-2">Smart Watch</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm ml-2">(28)</span>
+                        </div>
+                        
+                        <!-- Stock availability indicator -->
+                        <div class="stock-indicator in-stock mb-3">
+                            <div class="stock-dot"></div>
+                            <span>In Stock</span>
+                            <span class="text-slate-400 ml-2">(Only 5 left)</span>
+                        </div>
+                        
+                        <!-- Size/Color selector -->
+                        <div class="mb-4">
+                            <h4 class="font-medium mb-2">Color</h4>
+                            <div class="color-selector">
+                                <button class="color-option bg-black"></button>
+                                <button class="color-option bg-white"></button>
+                                <button class="color-option bg-blue-600"></button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-xl font-bold">$199.99</span>
+                            </div>
+                            <button onclick="addToCart(2)" class="btn-cart p-2 rounded-full">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Social sharing -->
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                            <h5 class="font-medium mb-2">Share this product</h5>
+                            <div class="social-share-buttons">
+                                <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                    <i class="fab fa-facebook-f text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                    <i class="fab fa-twitter text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                    <i class="fab fa-pinterest text-white text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="images/Womens Casual Shoes White Shoes Export Running Shoes Fashion Spring New Breathable Casual Sports Shoes for Women.jpg" alt="Running Shoes" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 right-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">-25%</div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <button onclick="openQuickView(3)" class="bg-white text-slate-900 px-4 py-2 rounded-lg mr-2 hover:bg-slate-100 transition">
+                                    Quick View
+                                </button>
+                                <button onclick="addToWishlist(3)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <button onclick="addToComparison(3)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition ml-2">
+                                    <i class="fas fa-balance-scale"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-2">Running Shoes</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm ml-2">(35)</span>
+                        </div>
+                        
+                        <!-- Stock availability indicator -->
+                        <div class="stock-indicator in-stock mb-3">
+                            <div class="stock-dot"></div>
+                            <span>In Stock</span>
+                            <span class="text-slate-400 ml-2">(Only 2 left)</span>
+                        </div>
+                        
+                        <!-- Size/Color selector -->
+                        <div class="mb-4">
+                            <h4 class="font-medium mb-2">Color</h4>
+                            <div class="color-selector">
+                                <button class="color-option bg-black"></button>
+                                <button class="color-option bg-white"></button>
+                                <button class="color-option bg-red-600"></button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-slate-500 line-through text-sm">$119.99</span>
+                                <span class="text-xl font-bold ml-2">$89.99</span>
+                            </div>
+                            <button onclick="addToCart(3)" class="btn-cart p-2 rounded-full">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Social sharing -->
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                            <h5 class="font-medium mb-2">Share this product</h5>
+                            <div class="social-share-buttons">
+                                <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                    <i class="fab fa-facebook-f text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                    <i class="fab fa-twitter text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                    <i class="fab fa-pinterest text-white text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="images/Women's & Men's Clothing, Shop Online Fashion.jpg" alt="Leather Backpack" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 right-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">-40%</div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <button onclick="openQuickView(4)" class="bg-white text-slate-900 px-4 py-2 rounded-lg mr-2 hover:bg-slate-100 transition">
+                                    Quick View
+                                </button>
+                                <button onclick="addToWishlist(4)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <button onclick="addToComparison(4)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition ml-2">
+                                    <i class="fas fa-balance-scale"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-2">Leather Backpack</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm ml-2">(18)</span>
+                        </div>
+                        
+                        <!-- Stock availability indicator -->
+                        <div class="stock-indicator out-of-stock mb-3">
+                            <div class="stock-dot"></div>
+                            <span>Out of Stock</span>
+                        </div>
+                        
+                        <!-- Back in stock notification -->
+                        <div class="mb-4">
+                            <button class="notify-button" onclick="toggleNotifyForm(this)">
+                                <i class="fas fa-bell mr-2"></i> Notify Me When Available
+                            </button>
+                            <div class="notify-form">
+                                <input type="email" placeholder="Your email address" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2">
+                                <button class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-medium transition">
+                                    Subscribe
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-slate-500 line-through text-sm">$149.99</span>
+                                <span class="text-xl font-bold ml-2">$89.99</span>
+                            </div>
+                            <button class="btn-cart p-2 rounded-full" disabled>
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Social sharing -->
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                            <h5 class="font-medium mb-2">Share this product</h5>
+                            <div class="social-share-buttons">
+                                <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                    <i class="fab fa-facebook-f text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                    <i class="fab fa-twitter text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                    <i class="fab fa-pinterest text-white text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <button class="btn-shop text-white font-semibold py-3 px-8 rounded-full shadow-lg" onclick="showSection('shop')">
+                    VIEW ALL NEW ARRIVALS <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="feature-card">
+                    <div class="bg-blue-900 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                        <i class="fas fa-shipping-fast text-blue-400 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2">Free Shipping</h3>
+                    <p class="text-sm text-slate-400">On orders over $99</p>
+                </div>
+                <div class="feature-card">
+                    <div class="bg-green-900 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                        <i class="fas fa-shield-alt text-green-400 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2">Secure Payment</h3>
+                    <p class="text-sm text-slate-400">100% secure payments</p>
+                </div>
+                <div class="feature-card">
+                    <div class="bg-yellow-900 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                        <i class="fas fa-undo text-yellow-400 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2">Easy Returns</h3>
+                    <p class="text-sm text-slate-400">30-day return policy</p>
+                </div>
+                <div class="feature-card">
+                    <div class="bg-purple-900 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+                        <i class="fas fa-headset text-purple-400 text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold mb-2">24/7 Support</h3>
+                    <p class="text-sm text-slate-400">Dedicated support</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Products Section -->
+        <div class="container mx-auto px-4 py-12">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 section-title">Featured Products</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Discover our handpicked selection of the most popular products from around the world</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="product-card rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="images/Air Max Wireless Bluetooth Headphones with Mic Noise Cancellation.jpg" alt="Premium Headphones" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 right-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">-30%</div>
+                        <div class="absolute top-4 left-4 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">New</div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <button onclick="openQuickView(1)" class="bg-white text-slate-900 px-4 py-2 rounded-lg mr-2 hover:bg-slate-100 transition">
+                                    Quick View
+                                </button>
+                                <button onclick="addToWishlist(1)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <button onclick="addToComparison(1)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition ml-2">
+                                    <i class="fas fa-balance-scale"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-2">Premium Headphones</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm ml-2">(42)</span>
+                        </div>
+                        
+                        <!-- Stock availability indicator -->
+                        <div class="stock-indicator in-stock mb-3">
+                            <div class="stock-dot"></div>
+                            <span>In Stock</span>
+                            <span class="text-slate-400 ml-2">(Only 3 left)</span>
+                        </div>
+                        
+                        <!-- Size/Color selector -->
+                        <div class="mb-4">
+                            <h4 class="font-medium mb-2">Color</h4>
+                            <div class="color-selector">
+                                <button class="color-option bg-black"></button>
+                                <button class="color-option bg-white"></button>
+                                <button class="color-option bg-blue-600"></button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-slate-500 line-through text-sm">$129.99</span>
+                                <span class="text-xl font-bold ml-2">$89.99</span>
+                            </div>
+                            <button onclick="addToCart(1)" class="btn-cart p-2 rounded-full">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Social sharing -->
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                            <h5 class="font-medium mb-2">Share this product</h5>
+                            <div class="social-share-buttons">
+                                <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                    <i class="fab fa-facebook-f text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                    <i class="fab fa-twitter text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                    <i class="fab fa-pinterest text-white text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="images/2025 Nova Série 8 Relógio Esportivo Sem Fio À Prova D'água Ultra Smart.jpg" alt="Smart Watch" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 right-4 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">New</div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <button onclick="openQuickView(2)" class="bg-white text-slate-900 px-4 py-2 rounded-lg mr-2 hover:bg-slate-100 transition">
+                                    Quick View
+                                </button>
+                                <button onclick="addToWishlist(2)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <button onclick="addToComparison(2)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition ml-2">
+                                    <i class="fas fa-balance-scale"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-2">Smart Watch</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm ml-2">(28)</span>
+                        </div>
+                        
+                        <!-- Stock availability indicator -->
+                        <div class="stock-indicator in-stock mb-3">
+                            <div class="stock-dot"></div>
+                            <span>In Stock</span>
+                            <span class="text-slate-400 ml-2">(Only 5 left)</span>
+                        </div>
+                        
+                        <!-- Size/Color selector -->
+                        <div class="mb-4">
+                            <h4 class="font-medium mb-2">Color</h4>
+                            <div class="color-selector">
+                                <button class="color-option bg-black"></button>
+                                <button class="color-option bg-white"></button>
+                                <button class="color-option bg-blue-600"></button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-xl font-bold">$199.99</span>
+                            </div>
+                            <button onclick="addToCart(2)" class="btn-cart p-2 rounded-full">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Social sharing -->
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                            <h5 class="font-medium mb-2">Share this product</h5>
+                            <div class="social-share-buttons">
+                                <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                    <i class="fab fa-facebook-f text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                    <i class="fab fa-twitter text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                    <i class="fab fa-pinterest text-white text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="images/Womens Casual Shoes White Shoes Export Running Shoes Fashion Spring New Breathable Casual Sports Shoes for Women.jpg" alt="Running Shoes" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 right-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">-25%</div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <button onclick="openQuickView(3)" class="bg-white text-slate-900 px-4 py-2 rounded-lg mr-2 hover:bg-slate-100 transition">
+                                    Quick View
+                                </button>
+                                <button onclick="addToWishlist(3)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <button onclick="addToComparison(3)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition ml-2">
+                                    <i class="fas fa-balance-scale"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-2">Running Shoes</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm ml-2">(35)</span>
+                        </div>
+                        
+                        <!-- Stock availability indicator -->
+                        <div class="stock-indicator in-stock mb-3">
+                            <div class="stock-dot"></div>
+                            <span>In Stock</span>
+                            <span class="text-slate-400 ml-2">(Only 2 left)</span>
+                        </div>
+                        
+                        <!-- Size/Color selector -->
+                        <div class="mb-4">
+                            <h4 class="font-medium mb-2">Color</h4>
+                            <div class="color-selector">
+                                <button class="color-option bg-black"></button>
+                                <button class="color-option bg-white"></button>
+                                <button class="color-option bg-red-600"></button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-slate-500 line-through text-sm">$119.99</span>
+                                <span class="text-xl font-bold ml-2">$89.99</span>
+                            </div>
+                            <button onclick="addToCart(3)" class="btn-cart p-2 rounded-full">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Social sharing -->
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                            <h5 class="font-medium mb-2">Share this product</h5>
+                            <div class="social-share-buttons">
+                                <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                    <i class="fab fa-facebook-f text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                    <i class="fab fa-twitter text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                    <i class="fab fa-pinterest text-white text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="product-card rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="images/Women's & Men's Clothing, Shop Online Fashion.jpg" alt="Leather Backpack" class="w-full h-64 object-cover">
+                        <div class="absolute top-4 right-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">-40%</div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <button onclick="openQuickView(4)" class="bg-white text-slate-900 px-4 py-2 rounded-lg mr-2 hover:bg-slate-100 transition">
+                                    Quick View
+                                </button>
+                                <button onclick="addToWishlist(4)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                <button onclick="addToComparison(4)" class="bg-white text-slate-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-slate-100 transition ml-2">
+                                    <i class="fas fa-balance-scale"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-2">Leather Backpack</h3>
+                        <div class="flex items-center mb-3">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-slate-400 text-sm ml-2">(18)</span>
+                        </div>
+                        
+                        <!-- Stock availability indicator -->
+                        <div class="stock-indicator out-of-stock mb-3">
+                            <div class="stock-dot"></div>
+                            <span>Out of Stock</span>
+                        </div>
+                        
+                        <!-- Back in stock notification -->
+                        <div class="mb-4">
+                            <button class="notify-button" onclick="toggleNotifyForm(this)">
+                                <i class="fas fa-bell mr-2"></i> Notify Me When Available
+                            </button>
+                            <div class="notify-form">
+                                <input type="email" placeholder="Your email address" class="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2">
+                                <button class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg font-medium transition">
+                                    Subscribe
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-slate-500 line-through text-sm">$149.99</span>
+                                <span class="text-xl font-bold ml-2">$89.99</span>
+                            </div>
+                            <button class="btn-cart p-2 rounded-full" disabled>
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Social sharing -->
+                        <div class="mt-4 pt-4 border-t border-slate-700">
+                            <h5 class="font-medium mb-2">Share this product</h5>
+                            <div class="social-share-buttons">
+                                <a href="#" class="social-share-button bg-blue-600 hover:bg-blue-500">
+                                    <i class="fab fa-facebook-f text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-blue-400 hover:bg-blue-300">
+                                    <i class="fab fa-twitter text-white text-sm"></i>
+                                </a>
+                                <a href="#" class="social-share-button bg-pink-600 hover:bg-pink-500">
+                                    <i class="fab fa-pinterest text-white text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <button class="btn-shop text-white font-semibold py-3 px-8 rounded-full shadow-lg" onclick="showSection('shop')">
+                    VIEW ALL PRODUCTS <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Recently Viewed Products Section -->
+        <div class="container mx-auto px-4 py-12">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 section-title">Recently Viewed</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Items you've recently looked at</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" id="recently-viewed-container">
+                <!-- Recently viewed products will be dynamically loaded here -->
+            </div>
+        </div>
+
+        <!-- Testimonials Section -->
+        <div class="container mx-auto px-4 py-12 bg-slate-800">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 section-title">What Our Customers Say</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Read testimonials from our satisfied customers around the world</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="testimonial-card">
+                    <div class="flex items-center mb-4">
+                        <img src="images/༺༻.jpg" alt="Customer" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Sarah Johnson</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-slate-400">"GlobalShop has completely transformed my online shopping experience. The quality of products is exceptional and the delivery is always on time. Highly recommended!"</p>
+                </div>
+                
+                <div class="testimonial-card">
+                    <div class="flex items-center mb-4">
+                        <img src="images/download (1).jpg" alt="Customer" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Michael Chen</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-slate-400">"I've been shopping with GlobalShop for over two years now. Their customer service is outstanding and the product selection is unmatched. Always a pleasure!"</p>
+                </div>
+                
+                <div class="testimonial-card">
+                    <div class="flex items-center mb-4">
+                        <img src="images/download.jpg" alt="Customer" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Emily Rodriguez</h4>
+                            <div class="flex text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-slate-400">"The international shipping is seamless and the products are exactly as described. GlobalShop is my go-to for unique items I can't find locally."</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Brand Showcase Section -->
+        <div class="container mx-auto px-4 py-12">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 section-title">Our Trusted Brands</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">We partner with leading international brands to bring you the best products</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
+                <div class="brand-logo">
+                    <div class="text-2xl font-bold text-white">BrandName</div>
+                </div>
+                <div class="brand-logo">
+                    <div class="text-2xl font-bold text-white">TechPro</div>
+                </div>
+                <div class="brand-logo">
+                    <div class="text-2xl font-bold text-white">StyleHub</div>
+                </div>
+                <div class="brand-logo">
+                    <div class="text-2xl font-bold text-white">HomeLife</div>
+                </div>
+                <div class="brand-logo">
+                    <div class="text-2xl font-bold text-white">FitZone</div>
+                </div>
+                <div class="brand-logo">
+                    <div class="text-2xl font-bold text-white">KidJoy</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Special Offers Section -->
+        <div class="container mx-auto px-4 py-12 bg-slate-800">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 section-title">Special Offers</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Don't miss out on these limited-time deals</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-gradient-to-r from-blue-900 to-purple-900 rounded-xl p-8 relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h3 class="text-2xl font-bold text-white mb-2">Electronics Sale</h3>
+                        <p class="text-slate-300 mb-4">Up to 40% off on selected electronics</p>
+                        <div class="countdown-timer" id="electronics-countdown">
+                            <div class="countdown-item">
+                                <div class="countdown-value" id="electronics-days">02</div>
+                                <div class="countdown-label">Days</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div class="countdown-value" id="electronics-hours">15</div>
+                                <div class="countdown-label">Hours</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div class="countdown-value" id="electronics-minutes">32</div>
+                                <div class="countdown-label">Mins</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div class="countdown-value" id="electronics-seconds">45</div>
+                                <div class="countdown-label">Secs</div>
+                            </div>
+                        </div>
+                        <button class="mt-6 bg-white text-blue-900 font-semibold py-2 px-6 rounded-lg hover:bg-slate-100 transition">
+                            Shop Now
+                        </button>
+                    </div>
+                    <div class="absolute right-0 bottom-0 opacity-20">
+                        <i class="fas fa-laptop text-9xl text-white"></i>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-green-900 to-teal-900 rounded-xl p-8 relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h3 class="text-2xl font-bold text-white mb-2">Fashion Week</h3>
+                        <p class="text-slate-300 mb-4">New arrivals with exclusive discounts</p>
+                        <div class="countdown-timer" id="fashion-countdown">
+                            <div class="countdown-item">
+                                <div class="countdown-value" id="fashion-days">05</div>
+                                <div class="countdown-label">Days</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div class="countdown-value" id="fashion-hours">08</div>
+                                <div class="countdown-label">Hours</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div class="countdown-value" id="fashion-minutes">47</div>
+                                <div class="countdown-label">Mins</div>
+                            </div>
+                            <div class="countdown-item">
+                                <div class="countdown-value" id="fashion-seconds">23</div>
+                                <div class="countdown-label">Secs</div>
+                            </div>
+                        </div>
+                        <button class="mt-6 bg-white text-green-900 font-semibold py-2 px-6 rounded-lg hover:bg-slate-100 transition">
+                            Shop Now
+                        </button>
+                    </div>
+                    <div class="absolute right-0 bottom-0 opacity-20">
+                        <i class="fas fa-tshirt text-9xl text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Section -->
+    <div id="shop-section" class="section">
+        <!-- Shop Hero Section -->
+        <div class="bg-slate-800 h-[300px] flex items-center">
+            <div class="container mx-auto px-4">
+                <div class="text-center">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4">Shop Our Products</h1>
+                    <p class="text-xl text-slate-400 max-w-2xl mx-auto">Discover our wide range of products from around the world</p>
+                    <div class="mt-6">
+                        <a href="#" onclick="showSection('home')" class="text-blue-400 hover:text-blue-300">Home</a> / <span>Shop</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shop Content -->
+        <div class="container mx-auto px-4 py-12">
+            <div class="flex flex-col md:flex-row gap-8">
+                <!-- Filters Sidebar -->
+                <div class="md:w-1/4">
+                    <div class="filter-section p-6 rounded-lg shadow">
+                        <h3 class="filter-title">Categories</h3>
+                        <ul class="space-y-3">
+                            <li class="category-item flex items-center p-2 rounded cursor-pointer">
+                                <input type="checkbox" id="electronics" class="category-checkbox mr-2 h-4 w-4" onchange="filterProducts()">
+                                <label for="electronics" class="cursor-pointer">Electronics</label>
+                            </li>
+                            <li class="category-item flex items-center p-2 rounded cursor-pointer">
+                                <input type="checkbox" id="fashion" class="category-checkbox mr-2 h-4 w-4" onchange="filterProducts()">
+                                <label for="fashion" class="cursor-pointer">Fashion & Clothing</label>
+                            </li>
+                            <li class="category-item flex items-center p-2 rounded cursor-pointer">
+                                <input type="checkbox" id="home" class="category-checkbox mr-2 h-4 w-4" onchange="filterProducts()">
+                                <label for="home" class="cursor-pointer">Home & Garden</label>
+                            </li>
+                            <li class="category-item flex items-center p-2 rounded cursor-pointer">
+                                <input type="checkbox" id="beauty" class="category-checkbox mr-2 h-4 w-4" onchange="filterProducts()">
+                                <label for="beauty" class="cursor-pointer">Beauty & Health</label>
+                            </li>
+                            <li class="category-item flex items-center p-2 rounded cursor-pointer">
+                                <input type="checkbox" id="sports" class="category-checkbox mr-2 h-4 w-4" onchange="filterProducts()">
+                                <label for="sports" class="cursor-pointer">Sports & Outdoors</label>
+                            </li>
+                            <li class="category-item flex items-center p-2 rounded cursor-pointer">
+                                <input type="checkbox" id="toys" class="category-checkbox mr-2 h-4 w-4" onchange="filterProducts()">
+                                <label for="toys" class="cursor-pointer">Toys & Kids</label>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="filter-section p-6 rounded-lg shadow mt-6">
+                        <h3 class="filter-title">Price Range</h3>
+                        <div class="mb-4">
+                            <input type="range" min="0" max="500" value="250" class="price-slider w-full" id="price-range" onchange="filterProducts()">
+                        </div>
+                        <div class="flex justify-between">
+                            <span>$0</span>
+                            <span id="price-value">$250</span>
+                            <span>$500</span>
+                        </div>
+                    </div>
+
+                    <div class="filter-section p-6 rounded-lg shadow mt-6">
+                        <h3 class="filter-title">Rating</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center p-2 rounded cursor-pointer hover:bg-slate-700">
+                                <input type="checkbox" class="mr-2 h-4 w-4" onchange="filterProducts()" data-rating="5">
+                                <div class="flex text-yellow-400">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </li>
+                            <li class="flex items-center p-2 rounded cursor-pointer hover:bg-slate-700">
+                                <input type="checkbox" class="mr-2 h-4 w-4" onchange="filterProducts()" data-rating="4">
+                                <div class="flex text-yellow-400">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </li>
+                            <li class="flex items-center p-2 rounded cursor-pointer hover:bg-slate-700">
+                                <input type="checkbox" class="mr-2 h-4 w-4" onchange="filterProducts()" data-rating="3">
+                                <div class="flex text-yellow-400">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </li>
+                            <li class="flex items-center p-2 rounded cursor-pointer hover:bg-slate-700">
+                                <input type="checkbox" class="mr-2 h-4 w-4" onchange="filterProducts()" data-rating="2">
+                                <div class="flex text-yellow-400">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="filter-section p-6 rounded-lg shadow mt-6">
+                        <h3 class="filter-title">Tags</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="tag-item px-3 py-1 rounded-full text-sm cursor-pointer" onclick="filterByTag('New')">New</span>
+                            <span class="tag-item px-3 py-1 rounded-full text-sm cursor-pointer" onclick="filterByTag('Sale')">Sale</span>
+                            <span class="tag-item px-3 py-1 rounded-full text-sm cursor-pointer" onclick="filterByTag('Featured')">Featured</span>
+                            <span class="tag-item px-3 py-1 rounded-full text-sm cursor-pointer" onclick="filterByTag('Popular')">Popular</span>
+                            <span class="tag-item px-3 py-1 rounded-full text-sm cursor-pointer" onclick="filterByTag('Best Seller')">Best Seller</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="md:w-3/4">
+                    <div class="flex flex-col sm:flex-row justify-between items-center mb-8">
+                        <div class="mb-4 sm:mb-0">
+                            <p class="text-slate-400">Showing <span class="font-semibold" id="product-count">1-12</span> of <span class="font-semibold">96</span> products</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="relative">
+                                <select class="appearance-none bg-slate-800 border border-slate-700 rounded-lg py-2 px-4 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-300" id="sort-select" onchange="sortProducts()">
+                                    <option>Sort by: Default</option>
+                                    <option>Sort by: Popularity</option>
+                                    <option>Sort by: Latest</option>
+                                    <option>Sort by: Price: Low to High</option>
+                                    <option>Sort by: Price: High to Low</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-400">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="p-2 bg-slate-800 border border-slate-700 rounded-lg hover:bg-slate-700 hover:text-blue-400 transition">
+                                    <i class="fas fa-th-large"></i>
+                                </button>
+                                <button class="p-2 bg-slate-800 border border-slate-700 rounded-lg hover:bg-slate-700 hover:text-blue-400 transition">
+                                    <i class="fas fa-list"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Products will be dynamically loaded here -->
+                    </div>
+
+                    <!-- Loading indicator -->
+                    <div id="loading-indicator" class="loading-container hidden">
+                        <div class="spinner"></div>
+                    </div>
+
+                    <!-- No Products Message -->
+                    <div id="no-products" class="no-products hidden">
+                        <i class="fas fa-search"></i>
+                        <h3 class="text-xl font-semibold mt-2">No products found</h3>
+                        <p class="mt-1">Try adjusting your filters to see more results.</p>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="flex justify-center mt-12">
+                        <div class="flex space-x-2" id="pagination-container">
+                            <!-- Pagination buttons will be dynamically generated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div id="contact-section" class="section">
+        <div class="page-hero">
+            <div class="container mx-auto px-4">
+                <h1 class="page-title">Contact Us</h1>
+                <p class="page-subtitle">Get in touch with our team for any questions or assistance</p>
+            </div>
+        </div>
+        
+        <div class="container mx-auto px-4 py-12">
+            <!-- Contact Hero -->
+            <div class="contact-hero">
+                <div class="contact-hero-content">
+                    <h1 class="text-3xl md:text-4xl font-bold mb-4">We're Here to Help</h1>
+                    <p class="text-lg md:text-xl mb-6">Have questions about our products or services? Our dedicated support team is ready to assist you.</p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-4">
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition">
+                            <i class="fas fa-comments mr-2"></i> Live Chat
+                        </button>
+                        <button class="bg-transparent border-2 border-blue-600 text-blue-400 hover:bg-blue-600 hover:text-white font-semibold py-3 px-6 rounded-lg transition">
+                            <i class="fas fa-envelope mr-2"></i> Send Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contact Information -->
+            <div class="contact-info-grid">
+                <div class="contact-info-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>Visit Our Office</h3>
+                    <p>123 Commerce Street<br>Global City, World</p>
+                </div>
+                
+                <div class="contact-info-card">
+                    <i class="fas fa-phone-alt"></i>
+                    <h3>Call Us</h3>
+                    <p>+1 (800) 123-4567<br>Mon-Fri, 9am-6pm EST</p>
+                </div>
+                
+                <div class="contact-info-card">
+                    <i class="fas fa-envelope"></i>
+                    <h3>Email Us</h3>
+                    <p>hello.globalshop@example.com<br>support.globalshop@example.com</p>
+                </div>
+                
+                <div class="contact-info-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>Business Hours</h3>
+                    <p>Mon-Fri: 9am-6pm EST<br>Sat-Sun: 10am-4pm EST</p>
+                </div>
+            </div>
+            
+            <!-- Contact Form -->
+            <div class="contact-form-section">
+                <h2 class="text-2xl md:text-3xl font-bold mb-2">Send Us a Message</h2>
+                <p class="text-slate-400 mb-6">Fill out the form below and we'll get back to you as soon as possible.</p>
+                
+                <form id="contact-form" onsubmit="handleContactSubmit(event)">
+                    <div class="contact-form-grid">
+                        <div class="form-group">
+                            <label for="name">Your Name</label>
+                            <input type="text" id="name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="subject">Subject</label>
+                            <select id="subject" class="form-control">
+                                <option value="general">General Inquiry</option>
+                                <option value="support">Technical Support</option>
+                                <option value="billing">Billing Question</option>
+                                <option value="feedback">Feedback</option>
+                                <option value="partnership">Partnership Opportunity</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label for="message">Your Message</label>
+                            <textarea id="message" class="form-control" rows="5" required></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <button type="submit" class="btn-primary w-full md:w-auto">
+                            <i class="fas fa-paper-plane mr-2"></i> Send Message
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Map Section -->
+<div class="contact-map">
+    <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3024.123456789!2d-74.0059413!3d40.7127837!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQyJzQ2LjAiTiA3NMKwMDAnMjEuNCJX!5e0!3m2!1sen!2sus!4v1234567890123!5m2!1sen!2sus" 
+        width="100%" 
+        height="100%" 
+        style="border:0;" 
+        allowfullscreen="" 
+        loading="lazy" 
+        class="rounded-lg">
+    </iframe>
+    <div class="contact-map-overlay">
+        <span>GlobalShop Headquarters</span>
+    </div>
+</div>
+            
+            <!-- Business Hours -->
+            <div class="contact-business-hours">
+                <h3>Business Hours</h3>
+                <div class="business-hours-list">
+                    <div class="business-hours-item">
+                        <span class="business-hours-day">Monday</span>
+                        <span class="business-hours-time">9:00 AM - 6:00 PM</span>
+                    </div>
+                    <div class="business-hours-item">
+                        <span class="business-hours-day">Tuesday</span>
+                        <span class="business-hours-time">9:00 AM - 6:00 PM</span>
+                    </div>
+                    <div class="business-hours-item">
+                        <span class="business-hours-day">Wednesday</span>
+                        <span class="business-hours-time">9:00 AM - 6:00 PM</span>
+                    </div>
+                    <div class="business-hours-item">
+                        <span class="business-hours-day">Thursday</span>
+                        <span class="business-hours-time">9:00 AM - 6:00 PM</span>
+                    </div>
+                    <div class="business-hours-item">
+                        <span class="business-hours-day">Friday</span>
+                        <span class="business-hours-time">9:00 AM - 6:00 PM</span>
+                    </div>
+                    <div class="business-hours-item">
+                        <span class="business-hours-day">Saturday</span>
+                        <span class="business-hours-time">10:00 AM - 4:00 PM</span>
+                    </div>
+                    <div class="business-hours-item">
+                        <span class="business-hours-day">Sunday</span>
+                        <span class="business-hours-time">10:00 AM - 4:00 PM</span>
+                    </div>
+                </div>
+                <p class="business-hours-note">Note: Our support team is available 24/7 through email and live chat.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Us Section -->
+    <div id="about-section" class="section">
+        <div class="page-hero">
+            <div class="container mx-auto px-4">
+                <h1 class="page-title">About Us</h1>
+                <p class="page-subtitle">Learn more about GlobalShop and our mission</p>
+            </div>
+        </div>
+        
+        <div class="container mx-auto px-4 py-12">
+            <div class="max-w-4xl mx-auto">
+                <!-- Mission and Vision -->
+                <div class="content-section mb-12">
+                    <h3>Our Mission</h3>
+                    <p>At GlobalShop, we believe that everyone deserves access to the best products from around the world. Our mission is to connect customers with high-quality international products while providing exceptional service and a seamless shopping experience.</p>
+                    <p>We strive to source the finest products from reputable international suppliers, offer competitive prices and transparent shipping costs, provide exceptional customer service and support, and continuously improve our platform based on customer feedback.</p>
+                </div>
+                
+                <!-- Our Story -->
+                <div class="content-section mb-12">
+                    <h3>Our Story</h3>
+                    <p>GlobalShop was founded in 2010 with a simple mission: to make international shopping accessible to everyone. What started as a small online store has grown into a global e-commerce platform serving customers in over 100 countries.</p>
+                    <p>Our journey began when our founder, Sarah Johnson, recognized the need for a platform that could bridge the gap between international markets and local consumers. She wanted to create a space where people could discover products from around the world without the complexities of international shipping and customs.</p>
+                </div>
+                
+                <!-- Stats Section -->
+                <div class="about-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div class="stat-value">100+</div>
+                        <div class="stat-label">Countries Served</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-value">50K+</div>
+                        <div class="stat-label">Products Available</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value">1M+</div>
+                        <div class="stat-label">Happy Customers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="stat-value">15</div>
+                        <div class="stat-label">Years of Excellence</div>
+                    </div>
+                </div>
+                
+                <!-- Timeline Section -->
+                <div class="about-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">2010</div>
+                            <div class="timeline-title">The Beginning</div>
+                            <div class="timeline-description">GlobalShop was founded with a vision to make international shopping accessible to everyone.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">2014</div>
+                            <div class="timeline-title">Global Expansion</div>
+                            <div class="timeline-description">Expanded our services to 50 countries, establishing partnerships with international suppliers.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">2018</div>
+                            <div class="timeline-title">Technology Upgrade</div>
+                            <div class="timeline-description">Launched our new platform with advanced features and improved user experience.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">2023</div>
+                            <div class="timeline-title">Milestone Achievement</div>
+                            <div class="timeline-description">Reached 1 million customers and expanded to over 100 countries worldwide.</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Values Section -->
+                <div class="content-section mb-12">
+                    <h3>Our Values</h3>
+                    <p>Our core values guide everything we do at GlobalShop:</p>
+                    <ul>
+                        <li><strong>Quality:</strong> We never compromise on quality and only partner with trusted suppliers.</li>
+                        <li><strong>Customer-Centric:</strong> Our customers are at the heart of every decision we make.</li>
+                        <li><strong>Innovation:</strong> We constantly seek new ways to improve the shopping experience.</li>
+                        <li><strong>Integrity:</strong> We operate with transparency and honesty in all our dealings.</li>
+                        <li><strong>Sustainability:</strong> We are committed to environmentally responsible business practices.</li>
+                    </ul>
+                </div>
+                
+                <!-- Team Section -->
+                <div class="content-section">
+                    <h3>Meet Our Team</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="team-member">
+                            <img src="images/༺༻.jpg" alt="Sarah Johnson">
+                            <h4>Sarah Johnson</h4>
+                            <p>Founder & CEO</p>
+                        </div>
+                        <div class="team-member">
+                            <img src="images/download (1).jpg" alt="Michael Chen">
+                            <h4>Michael Chen</h4>
+                            <p>Chief Technology Officer</p>
+                        </div>
+                        <div class="team-member">
+                            <img src="images/download.jpg" alt="Emily Rodriguez">
+                            <h4>Emily Rodriguez</h4>
+                            <p>Head of Customer Experience</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div id="faq-section" class="section">
+        <div class="page-hero">
+            <div class="container mx-auto px-4">
+                <h1 class="page-title">Frequently Asked Questions</h1>
+                <p class="page-subtitle">Find answers to common questions about GlobalShop</p>
+            </div>
+        </div>
+        
+        <div class="container mx-auto px-4 py-12">
+            <div class="max-w-4xl mx-auto">
+                <!-- FAQ Search -->
+                <div class="faq-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search for answers..." class="w-full">
+                </div>
+                
+                <!-- FAQ Categories -->
+                <div class="faq-categories">
+                    <button class="faq-category active">All Questions</button>
+                    <button class="faq-category">Shipping</button>
+                    <button class="faq-category">Returns</button>
+                    <button class="faq-category">Payments</button>
+                    <button class="faq-category">Account</button>
+                </div>
+                
+                <!-- FAQ Items -->
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How long does shipping take?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Shipping times vary depending on your location and the products you order. Generally, domestic orders are delivered within 3-5 business days, while international orders may take 7-14 business days. You'll receive a tracking number once your order ships so you can monitor its progress.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What is your return policy?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>We offer a 30-day return policy for most items. Products must be unused and in their original packaging. To initiate a return, please contact our customer service team with your order number. Return shipping costs are the responsibility of the customer unless the return is due to a defect or error on our part.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Do you ship internationally?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes, we ship to over 100 countries worldwide. International shipping rates are calculated at checkout based on your location and the weight of your order. Please note that international orders may be subject to customs fees and import taxes, which are the responsibility of the customer.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How can I track my order?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Once your order ships, you'll receive a confirmation email with a tracking number. You can use this tracking number on our website or the carrier's website to track your package's progress. You can also log into your GlobalShop account to view all your order statuses in one place.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>What payment methods do you accept?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>We accept all major credit cards (Visa, MasterCard, American Express, Discover), PayPal, Apple Pay, Google Pay, and select cryptocurrency options. All transactions are secured with industry-standard encryption to protect your financial information.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I create an account?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Creating an account is easy! Simply click on the "Login" button in the top right corner of our website and select "Create Account." You'll need to provide your name, email address, and create a password. Having an account allows you to save your shipping information, track orders, and save items to your wishlist for future purchases.</p>
+                    </div>
+                </div>
+                
+                <!-- FAQ Help Section -->
+                <div class="faq-help">
+                    <h3>Still have questions?</h3>
+                    <p>Our customer support team is available 24/7 to assist you with any questions or concerns you may have.</p>
+                    <button class="btn-primary">
+                        <i class="fas fa-headset mr-2"></i> Contact Support
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms & Conditions Section -->
+    <div id="terms-section" class="section">
+        <div class="page-hero">
+            <div class="container mx-auto px-4">
+                <h1 class="page-title">Terms & Conditions</h1>
+                <p class="page-subtitle">Please read these terms carefully before using our website</p>
+            </div>
+        </div>
+        
+        <div class="container mx-auto px-4 py-12">
+            <div class="max-w-4xl mx-auto">
+                <!-- Introduction -->
+                <div class="terms-section">
+                    <h3>Introduction</h3>
+                    <p>Welcome to GlobalShop! These Terms and Conditions govern your use of our website and services. By accessing or using our website, you agree to be bound by these terms. If you do not agree with any part of these terms, please do not use our website.</p>
+                    <div class="terms-highlight">
+                        <p>Your continued use of the website after any changes to these terms will constitute your acceptance of such changes.</p>
+                    </div>
+                </div>
+                
+                <!-- Acceptance of Terms -->
+                <div class="terms-section">
+                    <h3>Acceptance of Terms</h3>
+                    <p>By accessing and using this website, you accept and agree to be bound by the terms and provision of this agreement. In addition, when using this website's particular services, you shall be subject to any posted guidelines or rules applicable to such services.</p>
+                    <p>The use of this website does not grant you any ownership rights to any content, software, or materials you may access on or through the website.</p>
+                </div>
+                
+                <!-- Use License -->
+                <div class="terms-section">
+                    <h3>Use License</h3>
+                    <p>Permission is granted to temporarily download one copy of the materials (information or software) on GlobalShop's website for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:</p>
+                    <ul>
+                        <li>modify or copy the materials;</li>
+                        <li>use the materials for any commercial purpose, or for any public display (commercial or non-commercial);</li>
+                        <li>attempt to decompile or reverse engineer any software contained on GlobalShop's website;</li>
+                        <li>remove any copyright or other proprietary notations from the materials; or</li>
+                        <li>transfer the materials to another person or "mirror" the materials on any other server.</li>
+                    </ul>
+                </div>
+                
+                <!-- Disclaimer -->
+                <div class="terms-section">
+                    <h3>Disclaimer</h3>
+                    <p>The materials on GlobalShop's website are provided on an 'as is' basis. GlobalShop makes no warranties, expressed or implied, and hereby disclaims and negates all other warranties including without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.</p>
+                    <p>Further, GlobalShop does not warrant or make any representations concerning the accuracy, likely results, or reliability of the use of the materials on its website or otherwise relating to such materials or on any sites linked to this site.</p>
+                </div>
+                
+                <!-- Limitations -->
+                <div class="terms-section">
+                    <h3>Limitations</h3>
+                    <p>In no event shall GlobalShop or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on GlobalShop's website, even if GlobalShop or a GlobalShop authorized representative has been notified orally or in writing of the possibility of such damage.</p>
+                </div>
+                
+                <!-- Accuracy of Materials -->
+                <div class="terms-section">
+                    <h3>Accuracy of Materials</h3>
+                    <p>The materials appearing on GlobalShop's website could include technical, typographical, or photographic errors. GlobalShop does not warrant that any of the materials on its website are accurate, complete, or current. GlobalShop may make changes to the materials contained on its website at any time without notice. However, GlobalShop does not make any commitment to update the materials.</p>
+                </div>
+                
+                <!-- Links -->
+                <div class="terms-section">
+                    <h3>Links</h3>
+                    <p>GlobalShop has not reviewed all of the sites linked to its website and is not responsible for the contents of any such linked site. The inclusion of any link does not imply endorsement by GlobalShop of the site. Use of any such linked website is at the user's own risk.</p>
+                </div>
+                
+                <!-- Modifications -->
+                <div class="terms-section">
+                    <h3>Modifications</h3>
+                    <p>GlobalShop may revise these terms of service for its website at any time without notice. By using this website you are agreeing to be bound by the then current version of these terms of service.</p>
+                </div>
+                
+                <!-- User Accounts -->
+                <div class="terms-section">
+                    <h3>User Accounts</h3>
+                    <p>If you create an account on our website, you are responsible for maintaining the security of your account and you are fully responsible for all activities that occur under the account and any other actions taken in connection with it. We may, but have no obligation to, monitor and review new accounts before you may sign up and use our Services.</p>
+                    <p>You must not describe or assign keywords to your account in a misleading or unlawful manner, including in a manner intended to trade on the name or reputation of others, and GlobalShop may change or remove any description or keyword that it considers inappropriate or unlawful, or otherwise likely to cause GlobalShop liability.</p>
+                </div>
+                
+                <!-- Prohibited Activities -->
+                <div class="terms-section">
+                    <h3>Prohibited Activities</h3>
+                    <p>You may not access or use the website for any purpose other than that for which we make the website available. The website may not be used in connection with any commercial endeavors except those that are specifically endorsed or approved by us.</p>
+                    <p>As a user of the website, you agree not to:</p>
+                    <ul>
+                        <li>Systematically retrieve data or other content from the website to create or compile, directly or indirectly, a collection, compilation, database, or directory without written permission from us.</li>
+                        <li>Make any unauthorized use of the website, including collecting usernames and/or email addresses of users by electronic or other means for the purpose of sending unsolicited email.</li>
+                        <li>Use the website to advertise or offer to sell goods and services not offered by GlobalShop.</li>
+                        <li>Engage in any automated use of the system, such as using scripts to send comments or messages, or using any data mining, robots, or similar data gathering and extraction tools.</li>
+                        <li>Interfere with, disrupt, or create an undue burden on the website or the networks or services connected to the website.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Section -->
+    <div id="privacy-section" class="section">
+        <div class="page-hero">
+            <div class="container mx-auto px-4">
+                <h1 class="page-title">Privacy Policy</h1>
+                <p class="page-subtitle">Your privacy is important to us</p>
+            </div>
+        </div>
+        
+        <div class="container mx-auto px-4 py-12">
+            <div class="max-w-4xl mx-auto">
+                <!-- Introduction -->
+                <div class="terms-section">
+                    <h3>Introduction</h3>
+                    <p>At GlobalShop, we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our services.</p>
+                    <div class="terms-highlight">
+                        <p>Please read this Privacy Policy carefully. By using our website, you agree to the practices described in this policy.</p>
+                    </div>
+                </div>
+                
+                <!-- Information We Collect -->
+                <div class="terms-section">
+                    <h3>Information We Collect</h3>
+                    <p>We collect several types of information from and about users of our website, including:</p>
+                    
+                    <div class="privacy-data-types">
+                        <div class="data-type-card">
+                            <h4><i class="fas fa-user"></i> Personal Information</h4>
+                            <p>Name, email address, phone number, shipping address, and payment information when you make a purchase.</p>
+                        </div>
+                        <div class="data-type-card">
+                            <h4><i class="fas fa-laptop-code"></i> Technical Information</h4>
+                            <p>IP address, browser type, device information, and browsing behavior collected through cookies and similar technologies.</p>
+                        </div>
+                        <div class="data-type-card">
+                            <h4><i class="fas fa-shopping-cart"></i> Purchase Information</h4>
+                            <p>Details about products you purchase, payment methods, and shipping preferences.</p>
+                        </div>
+                        <div class="data-type-card">
+                            <h4><i class="fas fa-comments"></i> Communication Information</h4>
+                            <p>Information you provide when you contact customer service or participate in surveys.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- How We Use Your Information -->
+                <div class="terms-section">
+                    <h3>How We Use Your Information</h3>
+                    <p>We use the information we collect for various purposes, including:</p>
+                    <ul>
+                        <li>To process and fulfill your orders, including payment processing and shipping.</li>
+                        <li>To provide customer support and respond to your inquiries.</li>
+                        <li>To improve our website, products, and services based on your feedback.</li>
+                        <li>To send you promotional communications about products, services, and offers that may be of interest to you.</li>
+                        <li>To personalize your experience on our website.</li>
+                        <li>To monitor and analyze trends, usage, and activities in connection with our website.</li>
+                        <li>To detect, prevent, and address technical issues and fraudulent activities.</li>
+                    </ul>
+                </div>
+                
+                <!-- How We Share Your Information -->
+                <div class="terms-section">
+                    <h3>How We Share Your Information</h3>
+                    <p>We do not sell, trade, or otherwise transfer your personal information to third parties without your consent, except as described in this Privacy Policy:</p>
+                    <ul>
+                        <li><strong>Service Providers:</strong> We share your information with third-party service providers who perform services on our behalf, such as payment processing, data analysis, email delivery, and customer service.</li>
+                        <li><strong>Business Transfers:</strong> If we are involved in a merger, acquisition, or sale of all or a portion of our assets, your information may be transferred as part of that transaction.</li>
+                        <li><strong>Legal Requirements:</strong> We may disclose your information if required by law or in response to valid requests by public authorities.</li>
+                        <li><strong>Protection of Rights:</strong> We may disclose your information when we believe in good faith that disclosure is necessary to protect our rights, protect your safety or the safety of others, investigate fraud, or respond to a government request.</li>
+                    </ul>
+                </div>
+                
+                <!-- Data Security -->
+                <div class="terms-section">
+                    <h3>Data Security</h3>
+                    <p>We implement appropriate technical and organizational measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. These measures include:</p>
+                    <ul>
+                        <li>Secure socket layer (SSL) technology to encrypt your personal information during transmission.</li>
+                        <li>Secure servers and firewalls to protect against unauthorized access.</li>
+                        <li>Regular security assessments and vulnerability testing.</li>
+                        <li>Employee training on data privacy and security practices.</li>
+                    </ul>
+                    <p>However, no method of transmission over the internet or method of electronic storage is 100% secure. Therefore, we cannot guarantee absolute security.</p>
+                </div>
+                
+                <!-- Your Privacy Rights -->
+                <div class="privacy-rights">
+                    <h3>Your Privacy Rights</h3>
+                    <p>Depending on your location, you may have certain rights regarding your personal information. These rights may include:</p>
+                    
+                    <div class="privacy-rights-list">
+                        <div class="privacy-right-item">
+                            <i class="fas fa-eye"></i>
+                            <div class="privacy-right-item-content">
+                                <h4>Access</h4>
+                                <p>The right to request a copy of the personal information we hold about you.</p>
+                            </div>
+                        </div>
+                        <div class="privacy-right-item">
+                            <i class="fas fa-edit"></i>
+                            <div class="privacy-right-item-content">
+                                <h4>Correction</h4>
+                                <p>The right to request that we correct any inaccurate or incomplete personal information.</p>
+                            </div>
+                        </div>
+                        <div class="privacy-right-item">
+                            <i class="fas fa-trash"></i>
+                            <div class="privacy-right-item-content">
+                                <h4>Deletion</h4>
+                                <p>The right to request that we delete your personal information, subject to certain exceptions.</p>
+                            </div>
+                        </div>
+                        <div class="privacy-right-item">
+                            <i class="fas fa-ban"></i>
+                            <div class="privacy-right-item-content">
+                                <h4>Opt-Out</h4>
+                                <p>The right to opt out of the sale or sharing of your personal information for targeted advertising.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Children's Privacy -->
+                <div class="terms-section">
+                    <h3>Children's Privacy</h3>
+                    <p>Our website is not intended for children under the age of 13. We do not knowingly collect personal information from children under 13. If we become aware that we have inadvertently collected personal information from a child under 13, we will take steps to delete that information.</p>
+                    <p>If you are a parent or guardian and believe your child has provided us with personal information, please contact us so we can delete such information.</p>
+                </div>
+                
+                <!-- International Data Transfers -->
+                <div class="terms-section">
+                    <h3>International Data Transfers</h3>
+                    <p>GlobalShop is a global company, and we may transfer your information to countries other than the country in which you reside. These countries may have data protection laws that are different from the laws of your country.</p>
+                    <p>When we transfer your information internationally, we ensure that appropriate safeguards are in place to protect your privacy rights, such as standard contractual clauses approved by the relevant authorities.</p>
+                </div>
+                
+                <!-- Changes to This Privacy Policy -->
+                <div class="terms-section">
+                    <h3>Changes to This Privacy Policy</h3>
+                    <p>We may update this Privacy Policy from time to time to reflect changes in our practices or for operational, legal, or regulatory reasons. We will notify you of any material changes by posting the updated Privacy Policy on our website and updating the "Last Updated" date at the top of this Privacy Policy.</p>
+                    <p>Your continued use of our website after any changes to this Privacy Policy will constitute your acceptance of such changes.</p>
+                </div>
+                
+                <!-- Contact Us -->
+                <div class="terms-section">
+                    <h3>Contact Us</h3>
+                    <p>If you have any questions about this Privacy Policy, please contact us at:</p>
+                    <p>GlobalShop<br>
+                    123 Commerce Street, Global City, World<br>
+                    hello.globalshop@example.com<br>
+                    +1 (800) 123-4567</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blog Section -->
+    <div id="blog-section" class="section">
+        <div class="page-hero">
+            <div class="container mx-auto px-4">
+                <h1 class="page-title">GlobalShop Blog</h1>
+                <p class="page-subtitle">Discover the latest trends, tips, and insights in global e-commerce</p>
+            </div>
+        </div>
+        
+        <div class="container mx-auto px-4 py-12">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Main Blog Content -->
+                <div class="lg:w-2/3">
+                    <!-- Featured Blog Post -->
+                    <div class="mb-12">
+                        <div class="relative rounded-xl overflow-hidden shadow-lg">
+                            <div class="absolute top-4 left-4 bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full z-10">
+                                FEATURED
+                            </div>
+                            <img src="images/download (3).jpg" alt="Featured Blog Post" class="w-full h-96 object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-70"></div>
+                            <div class="absolute bottom-0 left-0 p-8 text-white">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-blue-600 text-xs font-bold px-2 py-1 rounded mr-2">TECH</span>
+                                    <span class="text-sm">May 15, 2023</span>
+                                </div>
+                                <h2 class="text-3xl font-bold mb-3">The Future of E-commerce: Global Trends to Watch in 2023</h2>
+                                <p class="text-lg mb-4">Explore the emerging trends that are reshaping the global e-commerce landscape and how businesses can adapt to stay ahead.</p>
+                                <button class="bg-white text-slate-900 font-semibold py-2 px-6 rounded-lg hover:bg-slate-100 transition">
+                                    Read More
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Blog Posts Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Blog Post 1 -->
+                        <div class="blog-post-card">
+                            <div class="relative">
+                                <img src="images/Valentines shopping.jpg" alt="Blog Post" class="w-full h-48 object-cover">
+                                <div class="blog-category-badge">
+                                    <span>FASHION</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div class="blog-meta">
+                                    <i class="far fa-calendar mr-2"></i>
+                                    <span>May 10, 2023</span>
+                                    <span class="mx-2">•</span>
+                                    <i class="far fa-user mr-2"></i>
+                                    <span>Sarah Johnson</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">Sustainable Fashion: The Rise of Eco-Conscious Brands</h3>
+                                <p class="blog-excerpt">How sustainable fashion is transforming the industry and what consumers should look for when shopping.</p>
+                                <a href="#" class="blog-read-more">
+                                    Read More <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Blog Post 2 -->
+                        <div class="blog-post-card">
+                            <div class="relative">
+                                <img src="images/Auth Genially.jpg" alt="Blog Post" class="w-full h-48 object-cover">
+                                <div class="blog-category-badge">
+                                    <span>TECH</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div class="blog-meta">
+                                    <i class="far fa-calendar mr-2"></i>
+                                    <span>May 5, 2023</span>
+                                    <span class="mx-2">•</span>
+                                    <i class="far fa-user mr-2"></i>
+                                    <span>Michael Chen</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">Smart Home Devices That Are Changing How We Shop</h3>
+                                <p class="blog-excerpt">Exploring how smart home technology is revolutionizing the shopping experience and making it more convenient.</p>
+                                <a href="#" class="blog-read-more">
+                                    Read More <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Blog Post 3 -->
+                        <div class="blog-post-card">
+                            <div class="relative">
+                                <img src="images/“United in Strength” - Power of Community.jpg" alt="Blog Post" class="w-full h-48 object-cover">
+                                <div class="blog-category-badge">
+                                    <span>TRAVEL</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div class="blog-meta">
+                                    <i class="far fa-calendar mr-2"></i>
+                                    <span>April 28, 2023</span>
+                                    <span class="mx-2">•</span>
+                                    <i class="far fa-user mr-2"></i>
+                                    <span>Emily Rodriguez</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">Global Shopping Destinations: Where to Find the Best Deals</h3>
+                                <p class="blog-excerpt">A guide to the world's best shopping destinations and how to make the most of your shopping trips abroad.</p>
+                                <a href="#" class="blog-read-more">
+                                    Read More <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Blog Post 4 -->
+                        <div class="blog-post-card">
+                            <div class="relative">
+                                <img src="images/Customer Support for eCommerce and Its Software.jpg" alt="Blog Post" class="w-full h-48 object-cover">
+                                <div class="blog-category-badge">
+                                    <span>BUSINESS</span>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div class="blog-meta">
+                                    <i class="far fa-calendar mr-2"></i>
+                                    <span>April 22, 2023</span>
+                                    <span class="mx-2">•</span>
+                                    <i class="far fa-user mr-2"></i>
+                                    <span>David Wilson</span>
+                                </div>
+                                <h3 class="text-xl font-bold mb-2">The Art of Cross-Border E-commerce: Challenges and Solutions</h3>
+                                <p class="blog-excerpt">Understanding the complexities of selling internationally and strategies to overcome common challenges.</p>
+                                <a href="#" class="blog-read-more">
+                                    Read More <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="flex justify-center mt-12">
+                        <div class="flex space-x-2">
+                            <button class="pagination-btn w-10 h-10 rounded-full flex items-center justify-center active">
+                                1
+                            </button>
+                            <button class="pagination-btn w-10 h-10 rounded-full flex items-center justify-center">
+                                2
+                            </button>
+                            <button class="pagination-btn w-10 h-10 rounded-full flex items-center justify-center">
+                                3
+                            </button>
+                            <button class="pagination-btn w-10 h-10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="lg:w-1/3">
+                    <!-- Search Widget -->
+                    <div class="blog-sidebar-widget">
+                        <h3 class="text-xl font-bold mb-4">Search Blog</h3>
+                        <div class="relative">
+                            <input type="text" placeholder="Search articles..." class="w-full bg-slate-700 border border-slate-600 rounded-lg px-4 py-3 text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-white">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Categories Widget -->
+                    <div class="blog-sidebar-widget">
+                        <h3 class="text-xl font-bold mb-4">Categories</h3>
+                        <ul class="blog-category-list">
+                            <li>
+                                <a href="#" class="text-slate-300 hover:text-blue-400 transition">Technology</a>
+                                <span class="blog-category-count">12</span>
+                            </li>
+                            <li>
+                                <a href="#" class="text-slate-300 hover:text-blue-400 transition">Fashion</a>
+                                <span class="blog-category-count">8</span>
+                            </li>
+                            <li>
+                                <a href="#" class="text-slate-300 hover:text-blue-400 transition">Travel</a>
+                                <span class="blog-category-count">5</span>
+                            </li>
+                            <li>
+                                <a href="#" class="text-slate-300 hover:text-blue-400 transition">Business</a>
+                                <span class="blog-category-count">7</span>
+                            </li>
+                            <li>
+                                <a href="#" class="text-slate-300 hover:text-blue-400 transition">Lifestyle</a>
+                                <span class="blog-category-count">10</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Recent Posts Widget -->
+                    <div class="blog-sidebar-widget">
+                        <h3 class="text-xl font-bold mb-4">Recent Posts</h3>
+                        <div class="space-y-4">
+                            <div class="blog-recent-post">
+                                <img src="images/Smart Home Technology.jpg" alt="Recent Post" class="w-16 h-16 rounded-lg object-cover mr-3">
+                                <div class="blog-recent-post-content">
+                                    <h4 class="font-medium">10 Must-Have Accessories for Your Smart Home</h4>
+                                    <div class="blog-recent-post-date">
+                                        <i class="far fa-calendar mr-1"></i>
+                                        <span>May 12, 2023</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="blog-recent-post">
+                                <img src="images/10 Keys To Keeping And Maintaining A Minimalistic Home.jpg" alt="Recent Post" class="w-16 h-16 rounded-lg object-cover mr-3">
+                                <div class="blog-recent-post-content">
+                                    <h4 class="font-medium">The Ultimate Guide to Minimalist Living</h4>
+                                    <div class="blog-recent-post-date">
+                                        <i class="far fa-calendar mr-1"></i>
+                                        <span>May 8, 2023</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="blog-recent-post">
+                                <img src="images/Ultimate Tokyo Japan Food Guide - Where And What To Eat.jpg" alt="Recent Post" class="w-16 h-16 rounded-lg object-cover mr-3">
+                                <div class="blog-recent-post-content">
+                                    <h4 class="font-medium">Shopping in Tokyo: A Food Lover's Paradise</h4>
+                                    <div class="blog-recent-post-date">
+                                        <i class="far fa-calendar mr-1"></i>
+                                        <span>May 3, 2023</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tags Widget -->
+                    <div class="blog-sidebar-widget">
+                        <h3 class="text-xl font-bold mb-4">Popular Tags</h3>
+                        <div class="blog-tags">
+                            <a href="#" class="blog-tag">E-commerce</a>
+                            <a href="#" class="blog-tag">Technology</a>
+                            <a href="#" class="blog-tag">Fashion</a>
+                            <a href="#" class="blog-tag">Travel</a>
+                            <a href="#" class="blog-tag">Business</a>
+                            <a href="#" class="blog-tag">Lifestyle</a>
+                            <a href="#" class="blog-tag">Sustainability</a>
+                            <a href="#" class="blog-tag">Shopping Tips</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Newsletter Widget -->
+                    <div class="newsletter-enhanced">
+                        <h3 class="text-xl font-bold mb-2">Subscribe to Our Newsletter</h3>
+                        <p class="text-slate-300 mb-4">Get the latest blog posts and exclusive content delivered to your inbox.</p>
+                        <div class="flex">
+                            <input type="email" placeholder="Your email address" class="px-4 py-3 rounded-l-lg w-full focus:outline-none bg-slate-700 text-slate-300 border border-slate-600">
+                            <button class="bg-blue-600 hover:bg-blue-500 px-4 py-3 rounded-r-lg font-semibold transition">
+                                Subscribe
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Newsletter Section -->
+    <div class="newsletter-section py-12">
+        <div class="container mx-auto px-4">
+            <div class="newsletter-enhanced">
+                <div class="newsletter-content">
+                    <div class="flex flex-col md:flex-row justify-between items-center">
+                        <div class="mb-6 md:mb-0">
+                            <h2 class="text-3xl font-bold mb-2">Subscribe to Our Newsletter</h2>
+                            <p class="text-slate-400">Get the latest updates on new products and special sales</p>
+                        </div>
+                        <div class="flex w-full md:w-auto">
+                            <input type="email" placeholder="Your email address" class="px-4 py-3 rounded-l-lg w-full focus:outline-none bg-slate-700 text-slate-300 border border-slate-600">
+                            <button class="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-r-lg font-semibold transition">
+                                Subscribe
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="footer-logo mb-4">
+                        <img src="logo.png" alt="GlobalShop Logo">
+                    </div>
+                    <p class="text-slate-400 mb-4">Your international shopping destination with products from around the world.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-slate-400 hover:text-white transition"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" onclick="showSection('home')" class="text-slate-400 hover:text-white transition">Home</a></li>
+                        <li><a href="#" onclick="showSection('shop')" class="text-slate-400 hover:text-white transition">Shop</a></li>
+                        <li><a href="#" onclick="showSection('contact')" class="text-slate-400 hover:text-white transition">Contact Us</a></li>
+                        <li><a href="#" onclick="showSection('faq')" class="text-slate-400 hover:text-white transition">FAQ</a></li>
+                        <li><a href="#" onclick="showSection('terms')" class="text-slate-400 hover:text-white transition">Terms & Conditions</a></li>
+                        <li><a href="#" onclick="showSection('privacy')" class="text-slate-400 hover:text-white transition">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Customer Service</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" onclick="showSection('faq')" class="text-slate-400 hover:text-white transition">FAQ</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Shipping Policy</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">Returns & Refunds</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition">International Shipping</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contact Info</h4>
+                    <ul class="space-y-2 text-slate-400">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mt-1 mr-2"></i>
+                            <span>123 Commerce Street, Global City, World</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone mr-2"></i>
+                            <span>+1 (800) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-2"></i>
+                            <span>hello.globalshop@example.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-border border-t mt-8 pt-8 text-center text-slate-400">
+                <p>&copy; 2023 GlobalShop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
